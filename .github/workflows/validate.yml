@@ -27,5 +27,5 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6
           pip install bpy==5.3.1 pillow numpy
-      - name: Test the model photographer
-        run: python skills/model-check/tests/test_shoot.py
+      - name: Test the scripts
+        run: for t in skills/*/tests/test_*.py; do python "$t"; done

@@ -1,8 +1,18 @@
 {
   "name": "groundwork",
-  "version": "0.1.0",
-  "description": "Foundational skills for making a game with Claude. creature-to-meshy turns an approved drawing into a Meshy model: how to draw the picture, which settings to use, what each costs and what to look for when it comes back. model-check photographs any model from every side in color, gray, outline and at game size, finds the angle the approved drawing was made from, and measures how well the two agree.",
-  "author": { "name": "mtblck" },
+  "version": "0.2.0",
+  "description": "Foundational skills for making a game with Claude. creature-to-meshy turns an approved drawing into a Meshy model: the picture, the settings, the cost and what to look for. model-check photographs a model from every side and measures its outline against the drawing. mesh-cleanup makes a heavy model light while keeping its face and paint. hair-and-fur picks the right way to build hair and lays hair cards on a model. hit-feel makes hits and actions feel strong. play-check tests whether an ability, area or fight will be fun, clear and fair.",
+  "author": {
+    "name": "mtblck"
+  },
   "license": "MIT",
-  "keywords": ["game-design", "game-dev", "blender", "meshy", "3d-models", "creatures", "godot"]
+  "keywords": [
+    "game-design",
+    "game-dev",
+    "blender",
+    "meshy",
+    "3d-models",
+    "creatures",
+    "godot"
+  ]
 }

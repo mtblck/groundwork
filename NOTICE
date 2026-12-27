@@ -1,4 +1,6 @@
-Groundwork adapts ideas from the following work, both under the MIT License.
+Groundwork adapts ideas from the following work.
+
+Under the MIT License:
 
 creature-to-meshy: prompt advice, test results and prices from meshy-dev/meshy-cookbook
 https://github.com/meshy-dev/meshy-cookbook
@@ -8,7 +10,32 @@ model-check: the outline comparison, review pictures and gates from majidmanzarp
 https://github.com/majidmanzarpour/blender-game-skills
 Copyright (c) 2026 Majid Manzarpour
 
-The license text of both:
+hair-and-fur, mesh-cleanup: advice on hair cards and on checking a reduced model from EL4CTEO/blender-skills
+https://github.com/EL4CTEO/blender-skills
+Copyright (c) 2026 EL4CTEO
+
+play-check: ideas from Justin-sky/experience-engine-skill, itself a digest of the book
+"Designing Games" by Tynan Sylvester, and from rondorkerin/gamestack and fagemx/gstack-game
+https://github.com/Justin-sky/experience-engine-skill
+Copyright (c) 2026 Justin-sky
+https://github.com/rondorkerin/gamestack
+Copyright (c) 2026 Arcos Labs
+https://github.com/fagemx/gstack-game
+Copyright (c) 2026 fagemx
+
+Under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0):
+
+play-check: the measured-jump and level-review ideas from gamedev-skills/awesome-gamedev-agent-skills
+https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+
+Under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/):
+
+hit-feel: principles from kociden/sakurai-skill, an unofficial Japanese summary of Masahiro Sakurai's
+video series "Masahiro Sakurai on Creating Games", reworded in English and changed
+https://github.com/kociden/sakurai-skill
+Not affiliated with or endorsed by Masahiro Sakurai or Sora Ltd.
+
+The MIT license text:
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
