@@ -115,6 +115,7 @@ def studio(size):
     s.cycles.samples = 12
     s.cycles.use_denoising = False
     s.cycles.max_bounces = 2
+    s.cycles.transparent_max_bounces = 64         # or thick layers of hair cards turn black
     s.render.film_transparent = True
     s.render.resolution_x = s.render.resolution_y = size
     s.view_settings.view_transform = "Standard"
