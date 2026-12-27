@@ -1,0 +1,16 @@
+{
+  "name": "groundwork",
+  "owner": {
+    "name": "mtblck"
+  },
+  "metadata": {
+    "description": "Groundwork: foundational skills for making a game with Claude."
+  },
+  "plugins": [
+    {
+      "name": "groundwork",
+      "source": "./",
+      "description": "Foundational skills for making a game with Claude: creature models first, then gameplay and story."
+    }
+  ]
+}
