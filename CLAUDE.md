@@ -4,7 +4,7 @@ A Claude Code plugin: skills for making a game. Each lives in `skills/<name>/SKI
 
 ## Commands
 - `claude plugin validate .` (CI runs it)
-- `for t in skills/*/tests/test_*.py; do python $t; done` (needs `bpy`, Pillow and numpy; under a minute)
+- `for t in skills/*/tests/test_*.py; do python $t; done` (needs `bpy`, Pillow and numpy; under a minute). `speed-check`'s own test also needs Godot 4, named in `GODOT`, and a screen or `xvfb-run -a`. CI has neither, so it is skipped there
 
 ## Rules
 - Keep a skill to a page or two. A rule earns its place by having fixed a real mistake, so say what went wrong.
