@@ -17,14 +17,14 @@ godot --path GAME --resolution 1920x1080 --script /full/path/to/speed-check/scri
 
 It hides each part of the scene in turn, and each part's shadow, and lists the triangles, draw calls and milliseconds that go away. Go a level deeper with `--costs=Village`, and into things listed together with `--costs=Village/Tree*`. Lines overlap, so don't add them up.
 
-On a machine with no graphics chip, add `--no-times`: the counts are right, times would be nonsense. Counts tell you where to look. Only times on the real machine tell you whether it matters.
+On a machine with no graphics chip, add `--no-times`: the counts are right, times would be nonsense. The two table rows about half the width and height need times, so skip them then. Counts tell you where to look. Only times on the real machine tell you whether it matters.
 
 ## Read it
 
 | What the list shows | What it means | What to do |
 |---|---|---|
 | "half the width and height" saves a lot | Each pixel is dear: heavy shaders, layers of see-through leaves, smoke or washes, full-screen passes | Fewer layers, simpler shader, effects at half size |
-| It saves nothing | Shapes, shadows or the number of objects | Go down the list |
+| "half the width and height" saves nothing | Shapes, shadows or the number of objects | Go down the list |
 | A few things hold most of the triangles | Drawn at full detail however far away | A lighter version for distance |
 | "all of it" equals "its shadow" | It is out of view, and only its shadow is being drawn | Fine if the shadow can be seen; otherwise turn it off |
 | "its shadow" is large for small things | Grass, pebbles, trim and wall ornament cast shadows nobody can pick out | Turn their shadows off |
@@ -39,12 +39,12 @@ On a machine with no graphics chip, add `--no-times`: the counts are right, time
 - **See-through ribbons and leaves are the opposite trade:** few triangles, but pixels are painted again for each layer. Trim them close to what is drawn on them.
 - **Every separately moving mesh has a price, however small.** Ten worn pieces on one character cost 2.5 ms a frame. Join what moves together.
 - **A second camera or a mirror draws the scene again.** Give it only the layers it needs, and stop it when it isn't in view.
-- **Meshes built in code get no lighter versions by themselves.** Godot makes those when it imports a model file. A MultiMesh uses one level of detail for all its copies, so spread-out copies belong in several.
+- **Meshes built in code get no lighter versions by themselves.** Godot makes those when it imports a glTF, .blend or FBX scene. A MultiMesh uses one level of detail for all its copies, so spread-out copies belong in several.
 
 ## Cut without being seen
 
 1. Take the largest line. Try the change alone.
-2. Run `speed-check` before and after, two runs each. If the gain is within the noise, undo it: it only adds something to maintain.
+2. Run `speed-check` before and after, three runs each. If the gain is within the noise, undo it: it only adds something to maintain.
 3. Compare the pictures, and walk toward the thing in the game. Lighter versions give themselves away by popping while you move, which a still picture never shows.
 4. If anyone could see the difference, it isn't a free saving. Show both pictures and the milliseconds, and let whoever owns the look decide. The same goes for lowering resolution or distance.
 

@@ -16,6 +16,14 @@ func _ready() -> void:
 	sun.rotation_degrees = Vector3(-50, 30, 0)
 	sun.shadow_enabled = true
 	add_child(sun)
+	var lamp := OmniLight3D.new()                           # its shadow is only drawn again after a change
+	lamp.name = "Lamp"
+	lamp.position = Vector3(0, 0, 90)
+	lamp.shadow_enabled = true
+	add_child(lamp)
+	add_child(ball("ByLamp", Vector3(0, 0, 92), 16, 1))
+	add_child(ball("ByLampToo", Vector3(2, 0, 90), 32, 1))
+	Engine.max_fps = 30                                     # as a game's saved settings might
 	var cam := Camera3D.new()
 	cam.name = "Eye"
 	add_child(cam)

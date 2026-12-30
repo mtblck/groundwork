@@ -3,7 +3,7 @@
     GODOT=/path/to/godot python test_speed.py        (needs Godot 4 and Pillow; without Godot it only says so)
 
 With no screen, put xvfb-run -a in front. Heavy casts a shadow, NoShadow doesn't, OnlyShadow is
-unseen, Behind is out of view, and OnCamera hangs on the game's camera.
+unseen, Lamp keeps its shadows from picture to picture, Behind is out of view, and OnCamera hangs on the game's camera.
 """
 import json, os, shutil, subprocess, sys, tempfile
 
@@ -13,6 +13,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SPEED = os.path.abspath(os.path.join(HERE, "..", "scripts", "speed.gd"))
 GODOT = os.environ.get("GODOT") or shutil.which("godot")
 FRONT = {"name": "front", "from": [0, 1, 6], "at": [0, 0, 0], "fov": 60}
+LAMP = {"name": "lamp", "from": [1, 6, 100], "at": [1, 0, 91]}
+BARE = {"name": "bare", "from": [0, 1, 6], "at": [0, 0, 0]}
 
 
 def main():
@@ -44,7 +46,17 @@ def main():
         # the picture is taken from the asked spot, though the game puts its camera elsewhere every frame
         assert picture.convert("L").getextrema()[1] > 150, "the balls are not in the picture"
 
-        _, costs, _ = run("costs", {"views": [FRONT]}, "--costs", "--no-times")
+        assert front["draw_ms"][0] < 25 and front["play_ms"] < 32, "the game's own cap of 30 a second got through"
+
+        # a view that asks for no fov gets the game's, whatever came before it
+        near = dict(BARE, name="near", fov=8)
+        _, zoom, _ = run("zoom", {"views": [BARE, near, dict(BARE, name="front")]}, "--no-times")
+        counts = [zoom["views"][k]["triangles"] for k in ("bare", "near", "front")]
+        assert counts[0] == counts[2] != counts[1], counts
+
+        _, costs, _ = run("costs", {"views": [FRONT, LAMP]}, "--costs", "--no-times")
+        lamp = {(r["part"], r["what"]): r["triangles"] for r in costs["views"]["lamp"]["without"]}
+        assert lamp["ByLamp", "all of it"] > 0 and min(lamp.values()) >= 0, lamp
         view = costs["views"]["front"]
         assert (view["triangles"], view["draw_calls"]) == (front["triangles"], front["draw_calls"]), (view, front)
         rows = {(r["part"], r["what"]): r["triangles"] for r in view["without"]}
@@ -59,8 +71,15 @@ def main():
         _, one, _ = run("one", {"views": [FRONT]}, "--costs=Pebble*", "--no-times")
         assert {r["part"] for r in one["views"]["front"]["without"]} == {"(whole picture)", "Pebble1", "Pebble2"}, one
 
+        said, slow, _ = run("slow", {"views": [FRONT]}, "--costs=Yard")
+        timed_rows = [r for r in slow["views"]["front"]["without"] if "saves_ms" in r]
+        assert {r["what"] for r in timed_rows} >= {"every shadow", "half the width and height", "all of it"}, timed_rows
+        assert all(r["give_or_take_ms"] >= 0 for r in timed_rows) and "Heavy" in said, said
+
         assert "no node Nope" in run("nope", {"views": [FRONT]}, "--costs=Nope", code=1)
         assert "unknown word" in run("typo", {"view": [FRONT]}, code=1)
+        assert "number of degrees" in run("fov", {"views": [dict(FRONT, fov="60")]}, code=1)
+        assert "has to be a path" in run("scene", {"scene": 5, "views": [FRONT]}, code=1)
         assert "three numbers" in run("short", {"views": [{"name": "a", "from": [1, 2], "at": [0, 0, 0]}]}, code=1)
     print("ok")
 

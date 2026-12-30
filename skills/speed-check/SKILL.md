@@ -11,13 +11,13 @@ description: Time a Godot 4 game from fixed places and say whether a change made
 
 ```
 godot --path GAME --resolution 1920x1080 --script /full/path/to/scripts/speed.gd -- --views=/full/path/views.json --out=/full/path/new1
-python scripts/compare.py --before old1 old2 --after new1 new2 --limit 16.7 --sheets sheets
+python scripts/compare.py --before old1 old2 old3 --after new1 new2 new3 --limit 16.7 --sheets sheets
 ```
 
-Nothing is added to the project. The top of `speed.gd` shows what goes in `views.json`. It saves a picture of each view and two kinds of time:
+Nothing is added to the project. The top of `speed.gd` shows what goes in `views.json`. It handles 3D games, not 2D ones or ones that draw their 3D in a SubViewport. It saves a picture of each view and two kinds of time:
 
 - **Drawing:** one picture drawn over and over, off screen. Steady, so use it to compare versions.
-- **Playing:** ordinary frames with the game running, and how long the slowest 1% take. Use it for the limit. A good average hides a stutter; the slowest 1% shows it.
+- **Playing:** ordinary frames with the game running, and how long the slowest 1% take. Use it for the limit. A good average hides a stutter; the slowest 1% shows it. A single long freeze is rarer than that, so `compare.py` names it separately.
 
 On a Mac, `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
 
@@ -30,10 +30,10 @@ On a Mac, `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
 
 ## A fair comparison
 
-- **Two runs of each version, in turns:** old, new, old, new. The same place varied by several milliseconds between runs of one game, more than most changes cost. `compare.py` calls a change real only when it is bigger than that.
-- **Same machine, same size, plugged in,** nothing else working. It refuses to compare runs from different machines or sizes.
+- **Three runs of each version, in turns:** old, new, old, new, old, new. The same place varied by several milliseconds between runs of one game, more than most changes cost. `compare.py` calls a change real only when it is bigger than that. With one or two runs it is wrong more often.
+- **Same machine, same size, plugged in,** nothing else working. It refuses to compare runs from different machines, sizes or places, but it can't tell a laptop on battery.
 - **Keep the game window in front.** Systems slow down a window that is covered, and one set of timings had to be thrown away for it. The tool notices and won't pass the limit.
-- **A machine without a graphics chip gives meaningless times.** Triangles and draw calls still hold there: add `--no-times`.
+- **A machine without a graphics chip gives meaningless times,** and doesn't count toward the limit. Triangles and draw calls still hold there: add `--no-times`.
 - **Look at the pictures too.** A version that lost its trees is faster.
 
 ## The limit

@@ -23,8 +23,9 @@ Copyright (c) 2026 Arcos Labs
 https://github.com/fagemx/gstack-game
 Copyright (c) 2026 fagemx
 
-speed-check, draw-cost: timing from fixed cameras, the slowest 1%, a frame limit that a change has to
-meet, and switching one thing off at a time, from Serion89/gamedev. The scripts are written afresh
+speed-check, draw-cost: timing from fixed cameras, the slowest 1%, before and after pictures, switching
+one thing off at a time and much of the advice on hidden costs, from Serion89/gamedev. The frame limit
+check in compare.py and the timing of played frames in speed.gd are adapted from its scripts
 https://github.com/Serion89/gamedev
 Copyright (c) 2026 Sahil Bhatt (Serion89)
 

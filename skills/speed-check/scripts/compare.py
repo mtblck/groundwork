@@ -3,8 +3,8 @@
     python compare.py --before old1 old2 --after new1 new2 [--limit 16.7] [--sheets out_dir]
     python compare.py --after now --limit 16.7            one version against the frame limit
 
-Give two or more runs of each version, taken in turns (old, new, old, new): the difference between
-runs of the same version is the noise, and a change smaller than that is not reported as one.
+Give three runs of each version, taken in turns (old, new, old, new, old, new): how far runs of the
+same version lie apart is the noise, and a change smaller than that is not reported as one.
 
   --limit MS     the time one frame may take: 16.7 for 60 a second. Ordinary frames have to stay a
                  tenth under it and the slowest 1% under it. Exits with 1 if a view doesn't, or
@@ -15,7 +15,11 @@ import argparse, json, os, sys
 from statistics import median
 
 ROOM = 0.9
-SAME = ("godot", "renderer", "graphics", "size", "debug_build")
+SAME = ("godot", "renderer", "graphics", "processor", "system", "size", "debug_build", "scene")
+PLACE = ("from", "at", "fov")
+# A few runs show less than the full spread. Without this, two runs a side called a change that wasn't
+# there in 21% of simulated views; with it, about 5%, and three runs a side under 2%.
+FEW = {2: 2.5, 3: 1.5}
 
 
 def load(folder):
@@ -25,7 +29,7 @@ def load(folder):
             said = json.load(f)
     except (OSError, ValueError) as e:
         sys.exit("can't read %s: %s" % (path, e))
-    if said.get("kind") != "speed":
+    if not isinstance(said, dict) or said.get("kind") != "speed" or not said.get("views"):
         sys.exit("%s is not a timing run (was it made with --costs?)" % path)
     said["folder"] = folder
     return said
@@ -41,7 +45,7 @@ def drawing(runs, view):
 
 def verdict(old, new):
     change = median(new) - median(old)
-    noise = max(max(old) - min(old), max(new) - min(new))
+    noise = max(max(old) - min(old), max(new) - min(new)) * FEW.get(min(len(old), len(new)), 1)
     word = "same, within the noise" if abs(change) <= noise else "SLOWER" if change > 0 else "faster"
     return change, noise, word
 
@@ -61,6 +65,9 @@ def table(before, after, views):
 
 def within(runs, limit):
     """Check the worst run of each view. Playing times only count from a window that was in front."""
+    if any(r.get("software") for r in runs):
+        print("NOT CHECKED: %s is no graphics chip, so its times mean nothing" % runs[0]["graphics"])
+        return False
     good = True
     for v in runs[0]["views"]:
         rows = [r["views"][v] for r in runs]
@@ -77,8 +84,11 @@ def within(runs, limit):
             if worst > most:
                 print("%s: OVER, %s take %.2f ms and may take %.2f" % (v, what, worst, most))
                 good = False
+        hitch = max(r["play_worst_ms"] for r in rows)
+        if hitch > 2 * limit:
+            print("%s: one frame took %.0f ms. If it comes back in every run, players see it as a hitch" % (v, hitch))
     if good:
-        print("every view stays under %.1f ms, on this machine: %s" % (limit, runs[0]["graphics"]))
+        print("every view is within %.1f ms, on this machine: %s" % (limit, runs[0]["graphics"]))
     return good
 
 
@@ -87,12 +97,18 @@ def sheets(before, after, views, out):
 
     os.makedirs(out, exist_ok=True)
     for v in views:
-        a, b = (Image.open(os.path.join(r["folder"], v + ".png")).convert("RGB") for r in (before, after))
+        try:
+            a, b = (Image.open(os.path.join(r["folder"], v + ".png")).convert("RGB") for r in (before, after))
+        except OSError as e:
+            print("%s: no pictures to compare (%s)" % (v, e))
+            continue
         page = Image.new("RGB", (a.width * 2 + 10, a.height), "white")
         page.paste(a, (0, 0))
         page.paste(b, (a.width + 10, 0))
         page.save(os.path.join(out, v + ".png"))
-        moved = sum(ImageChops.difference(a, b).convert("L").histogram()[9:]) / (a.width * a.height)
+        red, green, blue = ImageChops.difference(a, b).split()
+        most = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+        moved = sum(most.histogram()[9:]) / (a.width * a.height)
         print("%s: %.1f%% of the picture differs" % (v, 100 * moved))
 
 
@@ -119,6 +135,12 @@ def main():
             if set(r["views"]) != set(side[0]["views"]):
                 sys.exit("can't compare: %s and %s have different views" % (r["folder"], side[0]["folder"]))
 
+    for r in before + after:
+        for v in set(r["views"]) & set(first["views"]):
+            if any(r["views"][v].get(k) != first["views"][v].get(k) for k in PLACE):
+                sys.exit("can't compare: %s looks from another place in %s than in %s" % (v, r["folder"], first["folder"]))
+
+    good = True
     if before:
         old, new = set(before[0]["views"]), set(first["views"])
         for v in sorted(old ^ new):
@@ -128,10 +150,15 @@ def main():
             sys.exit("the two sides have no view in common")
         table(before, after, views)
         if len(before) < 2 or len(after) < 2:
-            print("Only one run on a side: two runs of the same game can differ more than this noise shows. Take two of each.")
-        if o.sheets:
-            sheets(before[0], first, views, o.sheets)
-    if o.limit is not None and not within(after, o.limit):
+            print("Only one run on a side: two runs of the same game can differ more than this noise shows. Take three of each.")
+    if o.limit is not None:
+        good = within(after, o.limit)
+        for v in sorted(old - new) if before else []:
+            print("%s: NOT CHECKED, the after runs don't have it" % v)
+            good = False
+    if o.sheets:
+        sheets(before[0], first, views, o.sheets)
+    if not good:
         sys.exit(1)
 
 
