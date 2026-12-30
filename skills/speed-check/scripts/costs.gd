@@ -53,6 +53,7 @@ func run(result: Dictionary, under: String) -> void:
 		_print(v.name, seen, whole.size())
 		tool.save_picture(v)
 	print("\nEach line is what goes away without that part. Lines overlap, so they don't add up.")
+	print("Each picture is a still, so shadows that lamps cast of moving things are missing. The sun's are there.")
 
 
 func _print(view: String, seen: Dictionary, whole: int) -> void:
@@ -147,7 +148,8 @@ func _time_without(r: Dictionary) -> void:
 func _hide(some: Array) -> Callable:
 	for n: Node in some: n.visible = false
 	return func() -> void:
-		for n: Node in some: n.visible = true
+		for n: Variant in some:
+			if is_instance_valid(n): n.visible = true         # a game may drop things when they are hidden
 
 
 func _shade(some: Array) -> Callable:
@@ -160,7 +162,8 @@ func _shade(some: Array) -> Callable:
 			if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY: g.layers = 0
 			else: g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return func() -> void:
-		for g: GeometryInstance3D in were:
+		for g: Variant in were:
+			if not is_instance_valid(g): continue
 			g.cast_shadow = were[g][0]
 			g.layers = were[g][1]
 

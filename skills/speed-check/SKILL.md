@@ -16,7 +16,7 @@ python scripts/compare.py --before old1 old2 old3 --after new1 new2 new3 --limit
 
 Nothing is added to the project. The top of `speed.gd` shows what goes in `views.json`. It handles 3D games, not 2D ones or ones that draw their 3D in a SubViewport. It saves a picture of each view and two kinds of time:
 
-- **Drawing:** one picture drawn over and over, off screen. Steady, so use it to compare versions.
+- **Drawing:** one picture drawn over and over, off screen. Steady, so use it to compare versions. It is a still, so the shadows lamps cast of moving things only show in the playing times.
 - **Playing:** ordinary frames with the game running, and how long the slowest 1% take. Use it for the limit. A good average hides a stutter; the slowest 1% shows it. A single long freeze is rarer than that, so `compare.py` names it separately.
 
 On a Mac, `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.

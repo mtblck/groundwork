@@ -38,6 +38,7 @@ var fov := 0.0
 var times := true
 var in_front := true
 var failed := false
+var finished := false
 
 
 func _initialize() -> void:
@@ -59,6 +60,8 @@ func _initialize() -> void:
 	_read(file)
 	if failed: return
 	if DirAccess.make_dir_recursive_absolute(out) != OK: return stop("can't make the folder " + out)
+	var old := out.path_join("result.json")
+	if FileAccess.file_exists(old) and DirAccess.remove_absolute(old) != OK: return stop("can't replace " + old)
 
 	var scene: String = plan.get("scene", ProjectSettings.get_setting("application/run/main_scene", ""))
 	if change_scene_to_file(scene) != OK: return stop("can't open the scene " + scene)
@@ -91,7 +94,12 @@ func _initialize() -> void:
 	f.store_string(JSON.stringify(result, "  ", false))
 	f.close()
 	print("wrote ", out.path_join("result.json"))
+	finished = true
 	quit()
+
+
+func _finalize() -> void:
+	if not finished: stop("the game ended before the run did, so there is no result")
 
 
 func stop(why: String) -> void:
@@ -126,6 +134,7 @@ func _read(file: String) -> void:
 		var s: Variant = load(plan.setup)
 		if s is not GDScript or not s.can_instantiate(): return stop("can't load the setup script " + str(plan.setup))
 		setup = s.new()
+		if setup == null: return stop("the setup script can't start; its _init has to do without arguments")
 
 
 func _number(n: Variant) -> bool:
@@ -177,8 +186,9 @@ func _take_camera() -> void:
 ## Done just before each picture, after the game's own camera code has had its say.
 func _hold() -> void:
 	if failed: return
-	if not is_instance_valid(camera) or not camera.is_inside_tree(): _take_camera()     # the game started over, or made a new one
-	if failed: return
+	if not is_instance_valid(camera) or not camera.is_inside_tree():
+		if root.get_camera_3d() == null: return              # between two cameras, as when a level starts over
+		_take_camera()
 	if not camera.current: camera.make_current()
 	camera.fov = fov if fov > 0.0 else camera_fov
 	camera.global_transform = place
@@ -199,7 +209,8 @@ func go(v: Dictionary) -> void:
 		var said: Variant = await setup.view(current_scene, v)
 		if said is bool and not said: return stop("the setup script said no to " + v.name)
 	await _wait(plan.get("wait", 1.0))
-	if current_scene == null: stop("the scene closed itself at " + v.name)
+	if current_scene == null: return stop("the scene closed itself at " + v.name)
+	if not is_instance_valid(camera) or not camera.is_inside_tree(): stop("the game's camera went away at " + v.name)
 
 
 ## Where a view was, so that two different places are never compared.
@@ -226,7 +237,7 @@ func draw(n: int) -> float:
 
 
 ## Triangles and draw calls. Lamps keep their shadows from one picture to the next and draw them again only after a change,
-## so the first picture after one counts too much.
+## so the first picture after one counts too much. The price: a lamp's shadow of something that moves isn't in the count.
 func count() -> Array[int]:
 	for i in 2: RenderingServer.force_draw(false)
 	return [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),

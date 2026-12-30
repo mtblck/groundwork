@@ -15,7 +15,7 @@ Use `speed.gd` from the `speed-check` skill next to this one, with the same view
 godot --path GAME --resolution 1920x1080 --script /full/path/to/speed-check/scripts/speed.gd -- --views=/full/path/views.json --out=/full/path/costs --costs
 ```
 
-It hides each part of the scene in turn, and each part's shadow, and lists the triangles, draw calls and milliseconds that go away. Go a level deeper with `--costs=Village`, and into things listed together with `--costs=Village/Tree*`. Lines overlap, so don't add them up.
+It hides each part of the scene in turn, and each part's shadow, and lists the triangles, draw calls and milliseconds that go away. Go a level deeper with `--costs=Village`, and into things listed together with `--costs=Village/Tree*`. Lines overlap, so don't add them up. One thing is missing: shadows that lamps cast of things that move. If a lamplit crowd plays slower than it draws, look there.
 
 On a machine with no graphics chip, add `--no-times`: the counts are right, times would be nonsense. The two table rows about half the width and height need times, so skip them then. Counts tell you where to look. Only times on the real machine tell you whether it matters.
 

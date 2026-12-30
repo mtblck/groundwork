@@ -77,6 +77,19 @@ def main():
         assert all(r["give_or_take_ms"] >= 0 for r in timed_rows) and "Heavy" in said, said
 
         assert "no node Nope" in run("nope", {"views": [FRONT]}, "--costs=Nope", code=1)
+        # a game that quits by itself must not pass for a finished run, nor leave an older result standing
+        with open(os.path.join(game, "setup.gd"), "w") as f:
+            f.write("extends RefCounted\nfunc view(s, _v): s.get_tree().quit()\n")
+        assert "ended before" in run("timed", {"setup": "res://setup.gd", "views": [FRONT]}, "--no-times", code=1)
+        assert not os.path.exists(os.path.join(d, "timed", "result.json"))
+        # a new camera after a gap is taken over; none at all is an error
+        for name, again in (("gap", True), ("gone", False)):
+            with open(os.path.join(game, "setup.gd"), "w") as f:
+                f.write("extends RefCounted\nfunc view(s, _v):\n\ts.set_process(false)\n\ts.get_node('Eye').free()\n"
+                        + ("\tawait s.get_tree().create_timer(0.3).timeout\n\tvar c = Camera3D.new()\n\ts.add_child(c)\n" if again else ""))
+            got = run(name, {"setup": "res://setup.gd", "views": [FRONT]}, "--no-times", code=0 if again else 1)
+            assert got[1]["views"]["front"]["triangles"] > 50000 if again else "camera went away" in got, got
+
         assert "unknown word" in run("typo", {"view": [FRONT]}, code=1)
         assert "number of degrees" in run("fov", {"views": [dict(FRONT, fov="60")]}, code=1)
         assert "has to be a path" in run("scene", {"scene": 5, "views": [FRONT]}, code=1)
