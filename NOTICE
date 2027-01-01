@@ -29,6 +29,12 @@ and picture difference in compare.py and the timing of played frames in speed.gd
 https://github.com/Serion89/gamedev
 Copyright (c) 2026 Sahil Bhatt (Serion89)
 
+dialogue: covering the names, naming each fault, and what a character avoids, from jwynia/agent-skills
+(the skill's own header says MIT; the repository has no license file) and from
+Donchitos/Claude-Code-Game-Studios. Ideas only, in our own words
+https://github.com/jwynia/agent-skills
+https://github.com/Donchitos/Claude-Code-Game-Studios
+
 Under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0):
 
 play-check: the measured-jump and level-review ideas from gamedev-skills/awesome-gamedev-agent-skills

@@ -12,8 +12,7 @@ A Claude Code plugin with foundational skills for making a game. Each skill is a
 | `speed-check` | Times a Godot game from fixed places, before and after a change, against a frame limit |
 | `draw-cost` | Lists what each part of a scene costs to draw, and how to cut what nobody sees |
 | `play-check` | Tests whether an ability, area, fight or reward will be fun, clear and fair |
-
-Planned next: `story-check` (do the characters sound like themselves, and does the plot hold when paths rejoin?).
+| `dialogue` | Gives each character a voice of their own, and lists who sounds alike, who never notices what happened, and which lines don't fit the box |
 
 ## Install
 
@@ -24,7 +23,7 @@ Planned next: `story-check` (do the characters sound like themselves, and does t
 
 Or try it from a clone: `claude --plugin-dir path/to/groundwork`.
 
-The scripts in `model-check`, `mesh-cleanup` and `hair-and-fur` need Blender, or the `bpy` Python package. `speed-check` and `draw-cost` need Godot 4 (tried on 4.8). Contact sheets, before and after sheets, outline comparison and stand-in hair also need Pillow and numpy.
+The scripts in `model-check`, `mesh-cleanup` and `hair-and-fur` need Blender, or the `bpy` Python package. `speed-check` and `draw-cost` need Godot 4 (tried on 4.8). `dialogue` needs only Python. Contact sheets, before and after sheets, outline comparison and stand-in hair also need Pillow and numpy.
 
 ## Credits
 
