@@ -44,8 +44,8 @@ The usual fault in dialogue written by Claude is not bad lines. Each line is fin
    python scripts/lines.py lines.tsv --watch look,careful,true
    ```
 
-   It measures each speaker, names pairs who sound alike, and lists lines too long for the box (`--box`, 120 characters by default), leftover narration, people who never say anything new, and lines with words you're watching. It finds places to look. It can't tell good from bad, so never rewrite a line to please it.
-2. **Cover the names.** `--quiz 24` prints lines without their speakers, with the key at the end. Decide who says each one before reading the key. It's a weak test from whoever wrote the lines, so say so, and give it to someone else when it matters. Every wrong guess is a voice to sharpen.
+   It measures each speaker, names pairs who sound alike, and lists lines too long for the box (`--box`, 120 characters by default), leftover narration in quotation marks, people who have new words in only one moment, and lines with words you're watching. It finds places to look. It can't tell good from bad, so never rewrite a line to please it.
+2. **Cover the names.** `--quiz 24` prints lines without their speakers. Write down who says each one, then run it again with `--key`. It's a weak test from whoever wrote the lines, so say so, and give it to someone else when it matters. Every wrong guess is a voice to sharpen.
 3. **Who knows what.** Where paths rejoin, read each line as if the player came the other way. Nobody may mention something they haven't seen or heard, and nobody may miss something they must have.
 4. **Dropped threads.** List each thing a person promises, mentions or asks about, and where it comes back.
 5. **Read the whole thing in order, in one go.** Sameness only shows at length.

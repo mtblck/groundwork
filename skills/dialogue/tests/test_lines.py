@@ -16,8 +16,8 @@ ROWS = (
     + [("night", "Bob", "Who's that?")]
     + [("day", "Cyril", LONG) for _ in range(5)]
     + [("night", "Cyril", LONG + ", or indeed because of a great deal of it")]
-    + [("day", "Dot", "“Away.” She thinks about it."), ("night", "Dot", "He said “no” and left."), ("night", "Dot", "She looks up. “You again.”")]
-    + [("day", "Eve", "Be careful what you write.")]
+    + [("day", "Dot", "“Away.” She thinks about it."), ("night", "Dot", "He said “no” and left."), ("night", "Dot", "She looks up. “You again.”"), ("night", "Dot", "She shrugs. “Rats,” she says.")]
+    + [("day", "Eve", "Be careful what you write."), ("night", "Eve", "Be careful what you write.")]
 )
 
 
@@ -42,18 +42,21 @@ def main():
         over = part(r.stdout, "Lines over 120")
         assert len(over) == 1 and "Cyril (night)" in over[0], r.stdout
         told = part(r.stdout, "Narration")
-        assert len(told) == 2 and "Away" in told[0] and "You again" in told[1], r.stdout
-        assert part(r.stdout, "People with words in only one") == ["  Eve: day"], r.stdout
-        assert len(part(r.stdout, "Lines with words")) == 1, r.stdout
+        assert len(told) == 3 and "Away" in told[0] and "You again" in told[1], r.stdout
+        assert part(r.stdout, "People with new words in only one") == ["  Eve: day"], r.stdout
+        assert len(part(r.stdout, "Lines with words")) == 2, r.stdout
 
-        quiz = run(path, "--quiz", "4").stdout
-        lines, key = quiz.split("Key:")
-        assert "Cyril" not in lines and key.count(",") == 3, quiz
+        quiz, key = run(path, "--quiz", "4").stdout.splitlines(), run(path, "--quiz", "4", "--key").stdout.splitlines()
+        for q, k in zip(quiz, key, strict=True):
+            line, who = q.split(". ", 1)[1], k.split(". ", 1)[1]
+            assert who not in q and any(r[1:] == (who, line) for r in ROWS), (q, k)
 
         with open(path, "w", encoding="utf-8") as f:
             f.write("day\tAnn\n")
         bad = run(path)
         assert bad.returncode and ":1:" in bad.stderr, bad.stderr
+        gone = run(path + ".gone")
+        assert gone.returncode and "Traceback" not in gone.stderr, gone.stderr
     print("ok")
 
 
