@@ -1,7 +1,7 @@
 {
   "name": "groundwork",
-  "version": "0.3.0",
-  "description": "Foundational skills for making a game with Claude. creature-to-meshy turns an approved drawing into a Meshy model: the picture, the settings, the cost and what to look for. model-check photographs a model from every side and measures its outline against the drawing. mesh-cleanup makes a heavy model light while keeping its face and paint. hair-and-fur picks the right way to build hair and lays hair cards on a model. hit-feel makes hits and actions feel strong. speed-check times a Godot game before and after a change. draw-cost finds what the picture is spent on. play-check tests whether an ability, area or fight will be fun, clear and fair.",
+  "version": "0.4.0",
+  "description": "Foundational skills for making a game with Claude. creature-to-meshy turns an approved drawing into a Meshy model: the picture, the settings, the cost and what to look for. model-check photographs a model from every side and measures its outline against the drawing. mesh-cleanup makes a heavy model light while keeping its face and paint. hair-and-fur picks the right way to build hair and lays hair cards on a model. hit-feel makes hits and actions feel strong. speed-check times a Godot game before and after a change. draw-cost finds what the picture is spent on. play-check tests whether an ability, area or fight will be fun, clear and fair. dialogue gives each character a voice of their own, and finds the ones who sound alike.",
   "author": {
     "name": "mtblck"
   },
@@ -14,6 +14,7 @@
     "3d-models",
     "creatures",
     "godot",
-    "performance"
+    "performance",
+    "dialogue"
   ]
 }
