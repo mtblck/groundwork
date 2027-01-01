@@ -11,7 +11,7 @@ SHORT = 5          # words in a short sentence
 ENOUGH = 5         # lines someone needs before they are compared
 NEAR = (1.0, 12)   # two people are alike within this many words a sentence, and this many points of short sentences and contractions
 CONTRACTION = re.compile(r"\b\w+(?:n['’]t|['’](?:ll|re|ve|d|m))\b|\b(?:it|that|there|he|she|what|who|where|when|how|here|let|one|nobody|everybody|somebody|no one|everyone|someone)['’]s\b", re.I)
-NARRATION = re.compile(r"^[“\"]|[.!?…]\s+[“\"][^“”\"]*[”\"](?:$|\s+\w+ (?:said|says|asks?|asked)\b)")      # a line that opens in quotation marks, or a description and then a quotation
+NARRATION = re.compile(r"(?:^|[.!?…,:]\s+)[“\"]")      # a quotation that opens the line, or follows a description. Also finds someone quoting somebody
 
 
 def read(path):
@@ -34,7 +34,7 @@ def read(path):
 
 
 def sentences(line):
-    line = re.sub(r"(?:\.{3}|…)\s+(?=[a-z])", ", ", line)      # a pause in the middle isn't an end
+    line = re.sub(r"(?:\.{3}|…)\s+(?=[a-z]|I\b)", ", ", line)      # a pause in the middle isn't an end
     return [s for s in re.split(r"(?<=[.!?…])[”\"’']?\s+", line) if re.search(r"\w", s)]
 
 
@@ -81,6 +81,8 @@ def main():
 
     if o.quiz < 0:
         ap.error("--quiz needs a number above 0")
+    if o.key and not o.quiz:
+        ap.error("--key goes with --quiz")
     if o.quiz:
         picked = random.Random(o.seed).sample(rows, min(o.quiz, len(rows)))
         for n, (_, who, line) in enumerate(picked, 1):

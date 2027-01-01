@@ -16,7 +16,7 @@ ROWS = (
     + [("night", "Bob", "Who's that?")]
     + [("day", "Cyril", LONG) for _ in range(5)]
     + [("night", "Cyril", LONG + ", or indeed because of a great deal of it")]
-    + [("day", "Dot", "“Away.” She thinks about it."), ("night", "Dot", "He said “no” and left."), ("night", "Dot", "She looks up. “You again.”"), ("night", "Dot", "She shrugs. “Rats,” she says.")]
+    + [("day", "Dot", "“Away.” She thinks about it."), ("night", "Dot", "He said “no” and left."), ("night", "Dot", "She looks up. “You again.”"), ("night", "Dot", "She shrugs. “Rats,” said Dot."), ("night", "Dot", "She lowers her voice: “Rats.”")]
     + [("day", "Eve", "Be careful what you write."), ("night", "Eve", "Be careful what you write.")]
 )
 
@@ -42,7 +42,7 @@ def main():
         over = part(r.stdout, "Lines over 120")
         assert len(over) == 1 and "Cyril (night)" in over[0], r.stdout
         told = part(r.stdout, "Narration")
-        assert len(told) == 3 and "Away" in told[0] and "You again" in told[1], r.stdout
+        assert len(told) == 4 and "Away" in told[0] and "You again" in told[1], r.stdout
         assert part(r.stdout, "People with new words in only one") == ["  Eve: day"], r.stdout
         assert len(part(r.stdout, "Lines with words")) == 2, r.stdout
 
